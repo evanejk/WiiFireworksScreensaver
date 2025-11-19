@@ -39,6 +39,15 @@ void insertHealthWord(){
     ss << "m0:" << WordBank::wordBank[WordBank::healthWordIndex];
     WordBank::myString = ss.str();
 }
+void insertSelectedWord(){
+    for (int i = 0;i < nnInputs.size() - 1;i++) {
+         nnInputs[i] = nnInputs[i + 1];
+    }
+    nnInputs[nnInputs.size() - 1] = WordBank::myWordIndex;
+    std::stringstream ss;
+    ss << "m0:" << WordBank::wordBank[WordBank::myWordIndex];
+    WordBank::myString = ss.str();
+}
 void computeOutputs() {
     nnOutputs.clear();
     nnOutputs = Brain::compute(brains, nnInputs);

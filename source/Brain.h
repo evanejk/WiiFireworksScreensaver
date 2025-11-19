@@ -23,6 +23,7 @@ extern "C" {
 #endif
     void loadBrains();
     void insertHealthWord();
+    void insertSelectedWord();
 #ifdef __cplusplus
 }
 #endif

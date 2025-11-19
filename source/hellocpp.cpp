@@ -10,6 +10,14 @@
 #include "WordBank.h"
 #include "Brain.h"
 
+bool pause = false;
+void togglePause(){
+    pause = !pause;
+}
+bool paused(){
+    return pause;
+}
+
 static std::vector<Y_Star> yStars;
 void loadYstars(){
     srand(time(NULL));
@@ -22,7 +30,10 @@ int addNumbers(int a, int b) {
     return (a + b); // Returns the sum of a and b
 }
 
-static char buffer[100];
+static char buffer1[100];
+
+static char buffer2[100];
+
 
 void to_uppercase_transform(std::string &inputString) {
     for (char &c : inputString) {
@@ -33,19 +44,40 @@ void to_uppercase_transform(std::string &inputString) {
 long long nextStringTime = 0;
 
 char *get_static_string(long long currentTime) {
-    if(nextStringTime < currentTime){
-        nextStringTime = currentTime + 1000;
-        WordBank::myString = Brain::nextWord();
-        //myString = "test 31";
+    if(paused()){
+        to_uppercase_transform(WordBank::myString);
+        snprintf(buffer1, sizeof(buffer1), "%s", WordBank::myString.c_str());
+    }else{
+        if(nextStringTime < currentTime){
+            nextStringTime = currentTime + 1000;
+            WordBank::myString = Brain::nextWord();
+            //myString = "test 31";
 
+        }
+        to_uppercase_transform(WordBank::myString);
+        snprintf(buffer1, sizeof(buffer1), "%s", WordBank::myString.c_str());
     }
-    to_uppercase_transform(WordBank::myString);
-    snprintf(buffer, sizeof(buffer), "%s", WordBank::myString.c_str());
-    return buffer;
+    return buffer1;
 }
 
-
-
+char *get_word_selection() {
+    return buffer2;
+}
+void updateWordFromIndex(){
+    WordBank::myWord = WordBank::wordBank[WordBank::myWordIndex];
+    to_uppercase_transform(WordBank::myWord);
+    snprintf(buffer2, sizeof(buffer2), "%s", WordBank::myWord.c_str());
+}
+void moveWordSelection(int amount){
+    WordBank::myWordIndex += amount;
+    if(WordBank::myWordIndex < 0){
+        WordBank::myWordIndex += WordBank::wordBank.size();
+    }
+    if(WordBank::myWordIndex >= WordBank::wordBank.size()){
+        WordBank::myWordIndex -= WordBank::wordBank.size();
+    }
+    updateWordFromIndex();
+}
 
 
 

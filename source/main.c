@@ -30,6 +30,8 @@ int main(int argc, char **argv) {
     GRRLIB_Init();
     // Initialise the Wiimotes
     WPAD_Init();
+        PAD_Init();
+
     //  font
     GRRLIB_texImg *tex_font = GRRLIB_LoadTexture(font_png);
     GRRLIB_InitTileSet(tex_font, 16, 16, 32);
@@ -64,7 +66,6 @@ int main(int argc, char **argv) {
     long long nextSecond = lastTime + 1000;
     int fpsCount = 0;
     int fps = 0;
-    int howManyBeamsTest = 0;
 
     setupWordBank();
     loadBrains();
@@ -77,7 +78,7 @@ int main(int argc, char **argv) {
     void toggleAutoPilot(){
         autoPilot = !autoPilot;
     }
-
+    updateWordFromIndex();
     while(1) {
         long long timeLongLong = timeInMilliseconds();
         char strTime[20];
@@ -105,35 +106,32 @@ int main(int argc, char **argv) {
         loopAroundOutOfBoundsWorldObjects();
         bool moveIt = false;
         WPAD_ScanPads();  // Scan the Wiimotes
+        PAD_ScanPads();
+        int buttonsDownGameCube = PAD_ButtonsDown(0);
+        int buttonsHeldGameCube = PAD_ButtonsHeld(0);
         GRRLIB_2dMode();
         // If [HOME] was pressed on the first Wiimote, break out of the loop
         u32 buttonsDown = WPAD_ButtonsDown(0);
-        if (buttonsDown & WPAD_BUTTON_HOME){
+        if (buttonsDown & WPAD_BUTTON_HOME || buttonsDownGameCube & PAD_BUTTON_START){
             break;
         }
         u32 buttonsHeld = WPAD_ButtonsHeld(0);
         if(buttonsHeld & WPAD_BUTTON_RIGHT){//hold wiimote sideways
-            //playerY += speed * timePassedSinceLastFrame;
             lookUpAmount += (sensitivity * timePassedSinceLastFrame);
         }
         if(buttonsHeld & WPAD_BUTTON_LEFT){
-            //playerY -= speed * timePassedSinceLastFrame;
             lookUpAmount -= (sensitivity * timePassedSinceLastFrame);
-
         }
         if(buttonsHeld & WPAD_BUTTON_UP){
-            //playerX -= speed * timePassedSinceLastFrame;
             lookRightAmount -= (sensitivity * timePassedSinceLastFrame);
         }
         if(buttonsHeld & WPAD_BUTTON_DOWN){
-            //playerX += speed * timePassedSinceLastFrame;
             lookRightAmount += (sensitivity * timePassedSinceLastFrame);
         }
         if(buttonsHeld & WPAD_BUTTON_1){
             moveIt = true;
         }
         if(buttonsHeld & WPAD_BUTTON_2){
-            //GRRLIB_ScrShot(filenametest);
         }
         if(buttonsDown & WPAD_BUTTON_PLUS){
             toggleAutoPilot();
@@ -141,23 +139,33 @@ int main(int argc, char **argv) {
         if(buttonsDown & WPAD_BUTTON_B){
             insertHealthWord();
         }
+        if(buttonsDownGameCube & PAD_BUTTON_A){
+            insertSelectedWord();
+        }
+        if(buttonsDownGameCube & PAD_BUTTON_B){
+            togglePause();
+        }
+        if(buttonsDownGameCube & PAD_TRIGGER_L){
+            moveWordSelection(-1);
+        }
+        if(buttonsDownGameCube & PAD_TRIGGER_R){
+            moveWordSelection(1);
+        }
+        if(buttonsHeldGameCube & PAD_BUTTON_LEFT){
+            moveWordSelection(-10);
+        }
+        if(buttonsHeldGameCube & PAD_BUTTON_RIGHT){
+            moveWordSelection(10);
+        }
         if(moveIt || autoPilot){
             speed += (playerAcc * timePassedSinceLastFrame);
         }
-        //if(buttonsHeld & WPAD_BUTTON_2 || buttonsDown & WPAD_BUTTON_2){
-            beamBlocks(rand() % 2000 - 1000,rand() % 2000 - 1000,rand() % 2000 - 1000,timeLongLong);
-            //special(timePassedSinceLastFrame);
-        //}
+        beamBlocks(rand() % 2000 - 1000,rand() % 2000 - 1000,rand() % 2000 - 1000,timeLongLong);
         speed -= (speed * drag * timePassedSinceLastFrame);
         if(speed < 0){
             speed = 0;
         }
-        //while(lookRightAmount > 2 * MY_PI){
-        //    lookRightAmount -= (2 * MY_PI);
-        //}
-        //while(lookRightAmount < 0.0f){
-        //    lookRightAmount += (2 * MY_PI);
-        //}
+
         double quarterRotation = MY_PI / 2.0d - .01d;
         if(lookUpAmount > quarterRotation){
             lookUpAmount = quarterRotation;
@@ -213,8 +221,7 @@ int main(int argc, char **argv) {
         // Place your drawing code here
         // ---------------------------------------------------------------------
 
-        //char strTest[10];
-        //sprintf(strTest, "%d", howManyBeamsTest);
+
 
         GRRLIB_Printf(20, 20, tex_font, 0xFFFFFFFF, 1, "HELLO WORLD!");
         GRRLIB_Printf(20, 36, tex_font, 0xFFFFFFFF, 1, strTime);
@@ -227,13 +234,17 @@ int main(int argc, char **argv) {
         snprintf(destination_array, sizeof(destination_array), "%s", source_pointer);
         GRRLIB_Printf(20, 68, tex_font, 0xFFFFFFFF, 1, destination_array);
 
+        char* source_pointer_selection = get_word_selection();
+        GRRLIB_Printf(20, 84, tex_font, 0xFFFFFFFF, 1, source_pointer_selection);
+
+
+
 
 
         GRRLIB_3dMode(0.1, 2000, 120, 1, 0);
         GRRLIB_SetBlend(GRRLIB_BLEND_ALPHA);
         int howManyBeams = loadBeams(timePassedSinceLastFrame);
         int howManyBeamsSpecial = loadBeamsSpecial(timePassedSinceLastFrame);
-        howManyBeamsTest = howManyBeams + howManyBeamsSpecial;
 
         GRRLIB_ObjectView(0,0,0,0,0,0,1.0f,1.0f,1.0f);
         GRRLIB_SetTexture(tex_ystar, FALSE);

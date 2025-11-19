@@ -14,7 +14,8 @@ class WordBank {
     static std::string fileNameString;
     static int healthWordIndex;
     static std::string myString;
-
+    static std::string myWord;
+    static int myWordIndex;
 
 };
 

@@ -14,6 +14,9 @@ std::vector<std::string> WordBank::wordBank = {"defaultWordBank"};
 std::string WordBank::learnText = "leantextdefault1 leantextdefault2 leantextdefault3 leantextdefault4";
 std::string WordBank::fileNameString = "file.txt";
 std::string WordBank::myString = "DEFAULT STRING";
+std::string WordBank::myWord = "DEFAULT_WORD";
+int WordBank::myWordIndex = 0;
+
 
 
 int WordBank::healthWordIndex = 0;

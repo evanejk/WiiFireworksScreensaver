@@ -10,9 +10,14 @@
     int loadBeams(int timePassed);
     int loadBeamsSpecial(int timePassed);
     char *get_static_string(long long currentTime);
+    char *get_word_selection();
     void loadYstars();
     void drawY_Stars();
     void moveStarsBeamsSpecialEtc(float moveX, float moveY, float moveZ);
+    void moveWordSelection(int amount);
+    void updateWordFromIndex();
+    void togglePause();
+    bool paused();
     #ifdef __cplusplus
     }
     #endif
